@@ -24,5 +24,5 @@ def test_make_poison_data(tmp_path):
     assert image.shape == sample[0].shape
     assert not torch.equal(image, sample[0])
     assert label == args.attack_target
-    assert is_poison == 0
+    assert is_poison == 1
     assert original_label == sample[1] == 1
