@@ -24,9 +24,7 @@ from torchvision import transforms
 from tqdm import tqdm
 
 from configs.settings import BASE_DIR, DATA_DIR
-from datasets import load_from_disk
 
-from utils.noise import get_noise_processing
 
 
 def hmdb_permute(video):
@@ -499,6 +497,8 @@ def load_dataset(args, train=True):
                 ),
             )
         case "tiny":
+            from datasets import load_from_disk
+
             dataset = load_from_disk(ds_dir.as_posix())
             dataset = TinyWrapper(dataset)
         case "celeba":
@@ -917,6 +917,8 @@ def load_dataset(args, train=True):
     )
     args.labels = check_and_load_labels(labels_path, dataset, label_idx=label_idx)
     args.classes = sorted(list(set(args.labels)))
+    from utils.noise import get_noise_processing
+
     dataset = get_noise_processing(dataset, args, train)
     return dataset
 
