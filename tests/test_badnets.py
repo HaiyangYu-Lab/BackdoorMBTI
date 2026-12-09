@@ -19,7 +19,7 @@ def test_make_poison_data(
     # load test configuration args
     parser = argparse.ArgumentParser()
     init_args(parser)
-    args = parser.parse_args(sys.argv[2:])
+    args = parser.parse_args([])
     add_yaml_to_args(args, conf_path)
     # set data save path as './tests/data'
     args.save_folder_name = BASE_DIR / "tests" / "data"
