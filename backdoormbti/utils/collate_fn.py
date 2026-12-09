@@ -104,6 +104,42 @@ class AudioCollator(object):
             }
         return self.label_to_index_map
 
+    def _is_hf_audio_model(self):
+        return getattr(self.args, "audio_model_family", None) == "hf_audio_classification"
+
+    def _prepare_hf_waveform(self, waveform, sample_rate, target_sample_rate):
+        if sample_rate != target_sample_rate:
+            waveform = torchaudio.functional.resample(
+                waveform,
+                orig_freq=sample_rate,
+                new_freq=target_sample_rate,
+            )
+        waveform = waveform.squeeze()
+        if waveform.dim() == 0:
+            waveform = waveform.unsqueeze(0)
+        elif waveform.dim() > 1:
+            waveform = waveform.mean(dim=0)
+        return waveform.detach().cpu().float().numpy()
+
+    def _collate_hf_audio(self, waveforms, sample_rates):
+        transform = self.args.pre_trans
+        if transform is None:
+            raise AttributeError("args.pre_trans is not initialized for HuggingFace audio model")
+        target_sample_rate = getattr(transform, "sampling_rate", None)
+        if target_sample_rate is None:
+            if len(set(sample_rates)) != 1:
+                raise ValueError("HuggingFace audio models require one sample rate per batch.")
+            target_sample_rate = sample_rates[0]
+        return transform(
+            [
+                self._prepare_hf_waveform(waveform, sample_rate, target_sample_rate)
+                for waveform, sample_rate in zip(waveforms, sample_rates)
+            ],
+            sampling_rate=target_sample_rate,
+            padding=True,
+            return_tensors="pt",
+        )
+
     def __call__(self, batch):
         """
         Collates a batch of audio data.
@@ -117,23 +153,27 @@ class AudioCollator(object):
         # A data tuple has the form:
         # waveform, sample_rate, label, speaker_id, utterance_number
 
-        tensors, targets = [], []
+        tensors, sample_rates, targets = [], [], []
         is_poison_lst, pre_targets = [], []
 
         # Gather in lists, and encode labels as indices
         label_to_index_map = self._get_label_to_index_map()
 
-        for waveform, _, target, is_poison, pre_target in batch:
+        for waveform, sample_rate, target, is_poison, pre_target in batch:
             tensors += [waveform]
+            sample_rates += [int(sample_rate)]
             targets += [torch.tensor(label_to_index_map[target])]
             is_poison_lst += [torch.IntTensor([is_poison])]
             pre_targets += [torch.tensor(label_to_index_map[pre_target])]
 
-        # Group the list of tensors into a batched tensor
-        tensors = pad_sequence(tensors)
-        transform = self.args.pre_trans
-        if transform and not getattr(self.args, "audio_preprocess_on_device", False):
-            tensors = transform(tensors)
+        if self._is_hf_audio_model():
+            tensors = self._collate_hf_audio(tensors, sample_rates)
+        else:
+            # Group the list of tensors into a batched tensor
+            tensors = pad_sequence(tensors)
+            transform = self.args.pre_trans
+            if transform and not getattr(self.args, "audio_preprocess_on_device", False):
+                tensors = transform(tensors)
         targets = torch.stack(targets)
         is_poison_lst = torch.stack(is_poison_lst).squeeze(1)
         pre_targets = torch.stack(pre_targets)

@@ -97,7 +97,7 @@ MODELS = {
         "vit_b_16",
     ],
     "text": ["bert", "gpt2", "roberta"],
-    "audio": ["audiocnn", "lstm", "vggvox", "xvector"],
+    "audio": ["audiocnn", "lstm", "vggvox", "xvector", "hubert", "wav2vec2"],
     "video": ["r3d"],
 }
 DEFENSES = [

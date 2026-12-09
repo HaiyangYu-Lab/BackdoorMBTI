@@ -53,9 +53,27 @@ class SupervisedLearningTrain:
 
     def _prepare_audio_inputs(self, inputs):
         inputs = self._move_to_device(inputs)
-        if getattr(self.args, "audio_preprocess_on_device", False):
+        if (
+            getattr(self.args, "audio_preprocess_on_device", False)
+            and getattr(self.args, "audio_model_family", None) != "hf_audio_classification"
+        ):
             inputs = self.args.pre_trans(inputs)
         return inputs
+
+    def _forward_audio_model(self, inputs):
+        if (
+            getattr(self.args, "audio_model_family", None) == "hf_audio_classification"
+            and hasattr(inputs, "keys")
+        ):
+            return self.model(**inputs)
+        return self.model(inputs)
+
+    def _extract_logits(self, outputs):
+        if hasattr(outputs, "logits"):
+            return outputs.logits
+        if isinstance(outputs, (tuple, list)):
+            return outputs[0]
+        return outputs
 
     def _train_model_for_image(self):
         """
@@ -150,9 +168,9 @@ class SupervisedLearningTrain:
                 inputs = self._prepare_audio_inputs(inputs)
                 labels = self._move_to_device(labels)
                 self.optimizer.zero_grad()
-                outputs = self.model(inputs)
-                outputs = outputs.squeeze()
-                loss = self.criterion(outputs, labels)
+                outputs = self._forward_audio_model(inputs)
+                logits = self._extract_logits(outputs)
+                loss = self.criterion(logits, labels)
                 loss.backward()
                 self.optimizer.step()
                 running_loss += loss.item()

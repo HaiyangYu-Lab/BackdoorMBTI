@@ -39,9 +39,27 @@ class SupervisedLearningEval:
 
     def _prepare_audio_inputs(self, inputs):
         inputs = self._move_to_device(inputs)
-        if getattr(self.args, "audio_preprocess_on_device", False):
+        if (
+            getattr(self.args, "audio_preprocess_on_device", False)
+            and getattr(self.args, "audio_model_family", None) != "hf_audio_classification"
+        ):
             inputs = self.args.pre_trans(inputs)
         return inputs
+
+    def _forward_audio_model(self, inputs):
+        if (
+            getattr(self.args, "audio_model_family", None) == "hf_audio_classification"
+            and hasattr(inputs, "keys")
+        ):
+            return self.model(**inputs)
+        return self.model(inputs)
+
+    def _extract_logits(self, outputs):
+        if hasattr(outputs, "logits"):
+            return outputs.logits
+        if isinstance(outputs, (tuple, list)):
+            return outputs[0]
+        return outputs
 
     def _test_model_for_image(self, testloader, calculate_ra=False):
         """
@@ -121,9 +139,9 @@ class SupervisedLearningEval:
                     inputs, *_, labels = data
                 inputs = self._prepare_audio_inputs(inputs)
                 labels = self._move_to_device(labels)
-                outputs = self.model(inputs)
-                outputs = outputs.squeeze()
-                predicted = outputs.argmax(1)
+                outputs = self._forward_audio_model(inputs)
+                logits = self._extract_logits(outputs)
+                predicted = logits.argmax(1)
                 total += labels.size(0)
                 correct += (predicted == labels).sum().item()
         return correct / total

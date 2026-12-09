@@ -8,6 +8,26 @@ from configs.settings import DATA_DIR
 from utils.collate_fn import audio_pre_trans
 
 
+HF_AUDIO_MODEL_PATHS = {
+    "wav2vec": "facebook/wav2vec2-base",
+    "wav2vec2": "facebook/wav2vec2-base",
+    "hubert": "facebook/hubert-base-ls960",
+}
+
+
+def _get_hf_audio_model_path(args):
+    model_path = getattr(args, "model_path", None) or HF_AUDIO_MODEL_PATHS[args.model_name]
+    if getattr(args, "use_local", False):
+        return (DATA_DIR / "models" / model_path).resolve()
+    return model_path
+
+
+def _set_hf_audio_processor(args, processor):
+    args.pre_trans = processor
+    args.audio_model_family = "hf_audio_classification"
+    args.audio_preprocess_on_device = False
+
+
 def load_poisoned_model(args):
     match args.attack_name:
         case "badnet":
@@ -29,6 +49,7 @@ def load_model(args, **kwargs):
     import logging
 
     args.audio_preprocess_on_device = False
+    args.audio_model_family = None
 
     match args.model_name:
         # mnist model
@@ -168,19 +189,40 @@ def load_model(args, **kwargs):
         #     model = DeepSpeech(
         #         n_feature=args.input_size, n_class=args.num_classes
         #     )
-        case "hubert":
+        case "wav2vec" | "wav2vec2":
             from transformers import (
-                HubertForSequenceClassification,
-                Wav2Vec2FeatureExtractor,
+                AutoConfig,
+                AutoFeatureExtractor,
+                Wav2Vec2ForSequenceClassification,
             )
 
-            processor = Wav2Vec2FeatureExtractor.from_pretrained(
-                "facebook/hubert-base-ls960"
+            model_path = _get_hf_audio_model_path(args)
+            processor = AutoFeatureExtractor.from_pretrained(model_path)
+            model_config = AutoConfig.from_pretrained(model_path)
+            model_config.num_labels = args.num_classes
+            model_config.update(kwargs)
+            model = Wav2Vec2ForSequenceClassification.from_pretrained(
+                model_path,
+                config=model_config,
             )
-            args.pre_trans = processor
+            _set_hf_audio_processor(args, processor)
+        case "hubert":
+            from transformers import (
+                AutoConfig,
+                AutoFeatureExtractor,
+                HubertForSequenceClassification,
+            )
+
+            model_path = _get_hf_audio_model_path(args)
+            processor = AutoFeatureExtractor.from_pretrained(model_path)
+            model_config = AutoConfig.from_pretrained(model_path)
+            model_config.num_labels = args.num_classes
+            model_config.update(kwargs)
             model = HubertForSequenceClassification.from_pretrained(
-                "facebook/hubert-base-ls960", num_labels=args.num_classes
+                model_path,
+                config=model_config,
             )
+            _set_hf_audio_processor(args, processor)
 
         case "audiocnn":
             from models.custom import AudioCNN
