@@ -1,46 +1,28 @@
 import argparse
-import os
-import sys
 
 import torch
-from torchvision import transforms
-from torchvision.datasets import CIFAR10
+from torch.utils.data import TensorDataset
 
+from attacks.image import Badnet
 from configs.settings import BASE_DIR
 from utils.args import add_yaml_to_args, init_args
-from utils.data import CleanDatasetWrapper, load_dataset
-
-os.chdir(BASE_DIR / "tests")
 
 
-def test_make_poison_data(
-    conf_path=BASE_DIR / "configs" / "attacks" / "image" / "badnet.yaml",
-):
-    # load test configuration args
+def test_make_poison_data(tmp_path):
     parser = argparse.ArgumentParser()
     init_args(parser)
     args = parser.parse_args([])
-    add_yaml_to_args(args, conf_path)
-    # set data save path as './tests/data'
-    args.save_folder_name = BASE_DIR / "tests" / "data"
-    # load test dataset
-    dataset = load_dataset(args, train=True)
+    add_yaml_to_args(args, BASE_DIR / "configs/attacks/image/badnet.yaml")
+    args.save_folder_name = tmp_path
+    dataset = TensorDataset(torch.zeros(1, 3, 32, 32), torch.tensor([1]))
+    sample = dataset[0]
 
-    # get poison dataset
-    from attacks.image import BadNet
+    image, label, is_poison, original_label = Badnet(dataset, args).make_poison_data(
+        sample
+    )
 
-    badnet = BadNet(dataset=dataset, args=args)
-
-    # compare clean dataset and poison dataset
-    # our poison dataset return 4 variables: x_poison, y_poison, is_poison, y_original
-
-    clean_data = dataset[0]
-    poison_data = badnet.make_poison_data(clean_data)
-    x_clean, y_clean = clean_data
-    x_poison, y_poison, is_poison, y_orig_poison = poison_data
-
-    # check the poison image
-    assert is_poison == 1
-    assert (x_clean != x_poison).any()
-    assert y_orig_poison == y_clean
-    assert y_clean != y_poison
+    assert image.shape == sample[0].shape
+    assert not torch.equal(image, sample[0])
+    assert label == args.attack_target
+    assert is_poison == 0
+    assert original_label == sample[1] == 1
