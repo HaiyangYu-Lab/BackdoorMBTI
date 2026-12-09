@@ -1,3 +1,4 @@
+import logging
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,6 +11,7 @@ if str(BACKDOORMBTI_DIR) not in sys.path:
     sys.path.insert(0, str(BACKDOORMBTI_DIR))
 
 from eval.sl_learning_eval import SupervisedLearningEval
+from models.custom import AudioCNN
 from train.sl_learning_train import SupervisedLearningTrain
 from utils.collate_fn import AudioCollator
 from utils.model import load_model
@@ -246,3 +248,21 @@ def test_load_model_registers_wav2vec2_and_hubert(monkeypatch):
         (model_utils.HF_AUDIO_MODEL_PATHS["wav2vec2"], 3),
         (model_utils.HF_AUDIO_MODEL_PATHS["hubert"], 3),
     ]
+
+
+@pytest.mark.parametrize("batch_size", [1, 2])
+def test_audiocnn_trains_and_predicts_one_label_per_sample(batch_size):
+    model = AudioCNN(n_input=1, n_output=3, n_channel=2)
+    args = _train_args(
+        model=model, audio_model_family=None, logger=logging.getLogger(__name__)
+    )
+    waveforms = torch.randn(batch_size, 1, 16000)
+    labels = torch.arange(batch_size)
+    trainer = SupervisedLearningTrain([(waveforms, labels)], args)
+    trainer._train_model_for_audio()
+
+    model.eval()
+    with torch.no_grad():
+        expected = model(waveforms).argmax(dim=-1).flatten()
+    evaluator = SupervisedLearningEval([], [], args)
+    assert evaluator._test_model_for_audio([(waveforms, expected)]) == 1.0

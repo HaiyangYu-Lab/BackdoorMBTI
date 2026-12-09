@@ -59,6 +59,9 @@ class SupervisedLearningEval:
             return outputs.logits
         if isinstance(outputs, (tuple, list)):
             return outputs[0]
+        # AudioCNN returns [batch, 1, classes], including for a single sample.
+        if outputs.ndim == 3 and outputs.size(1) == 1:
+            return outputs.squeeze(1)
         return outputs
 
     def _test_model_for_image(self, testloader, calculate_ra=False):

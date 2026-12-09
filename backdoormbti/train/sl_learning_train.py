@@ -33,6 +33,7 @@ class SupervisedLearningTrain:
             weight_decay=args.weight_decay,
         )
         self.criterion = torch.nn.CrossEntropyLoss()
+        self.lr_scheduler = None
         if args.lr_scheduler is not None:
             self.lr_scheduler = get_lr_scheduler(
                 args.lr_scheduler, self.optimizer, args
@@ -73,6 +74,9 @@ class SupervisedLearningTrain:
             return outputs.logits
         if isinstance(outputs, (tuple, list)):
             return outputs[0]
+        # AudioCNN returns [batch, 1, classes], including for a single sample.
+        if outputs.ndim == 3 and outputs.size(1) == 1:
+            return outputs.squeeze(1)
         return outputs
 
     def _train_model_for_image(self):
