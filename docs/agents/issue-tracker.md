@@ -11,7 +11,7 @@ Issues and PRDs for this repo live as GitHub issues. Use the `gh` CLI for all op
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: `gh issue close <number> --comment "..."`
 
-Infer the repo from `git remote -v` — `gh` does this automatically when run inside a clone.
+Open issues and pull requests in [HaiyangYu-Lab/BackdoorMBTI](https://github.com/HaiyangYu-Lab/BackdoorMBTI). From a fork or a clone with multiple remotes, pass `--repo HaiyangYu-Lab/BackdoorMBTI` to `gh`. The [mirror](https://github.com/NUISTHaiyangYu/BackdoorMBTI) tracks the published `main` branch.
 
 ## When a skill says "publish to the issue tracker"
 
