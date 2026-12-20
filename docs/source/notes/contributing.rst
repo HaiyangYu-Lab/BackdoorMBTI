@@ -14,7 +14,7 @@ To contribute to BackdoorMBTI, follow these steps:
 4. Make your changes, ensuring your work follows our guidelines.
 5. Push your changes to your fork and submit a pull request.
 
-You can find our repository here: https://anonymous.4open.science/r/BackdoorMBTI-D6A1/README.md
+You can find our repository here: https://github.com/HaiyangYu-Lab/BackdoorMBTI
 Setting up the Environment
 ---------------------------
 
@@ -22,7 +22,7 @@ Setting up the Environment
 
    .. code-block:: bash
 
-       git clone https://anonymous.4open.science/r/BackdoorMBTI-D6A1/README.md
+       git clone https://github.com/HaiyangYu-Lab/BackdoorMBTI.git
        cd BackdoorMBTI
 
 2. Create a virtual environment:
@@ -117,3 +117,22 @@ Questions
 
 If you have any questions, feel free to open an issue or reach out to the project maintainers directly.
 
+
+
+Documentation builds and publication
+------------------------------------
+
+GitHub Actions checks every pull request, push to ``main``, and manual run.
+The separate **Documentation build** job builds HTML from ``docs/source`` with the
+same Python version and requirements as Read the Docs, and stores the generated
+HTML as a workflow artifact. A build error fails the job and blocks merging;
+the existing format and CPU checks remain independent.
+
+Read the Docs builds the active ``latest`` version from ``main`` and serves it
+at https://backdoormbti.readthedocs.io/en/latest/. Run **CI** manually from the
+Actions tab when you want to build and publish the current ``main`` without a
+new commit. GitHub only runs a manually dispatched workflow from the selected
+branch; it must already contain this workflow. After the run, verify that the
+Read the Docs build reports the same full commit SHA as the workflow run before
+sharing the published page. GitHub's build artifact is for inspection and is
+not uploaded to Read the Docs.
