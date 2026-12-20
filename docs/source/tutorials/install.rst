@@ -37,7 +37,7 @@ To install BackdoorMBTI, please follow these steps:
 
    .. code-block:: bash
 
-      git clone https://github.com/SJTUHaiyangYu/BackdoorMBTI
+      git clone https://github.com/HaiyangYu-Lab/BackdoorMBTI.git
       cd BackdoorMBTI
       pip install -r requirements.txt
 
