@@ -38,3 +38,8 @@ html_theme = "sphinx_rtd_theme"
 
 # -- Options for EPUB output
 epub_show_urls = "footnote"
+
+# Prevent unpublished API stubs from masking the checked documentation output.
+# Remove this exclusion when the API section has importable, tested sources.
+if html_theme:
+    exclude_patterns = ["modules/generated/*"]
