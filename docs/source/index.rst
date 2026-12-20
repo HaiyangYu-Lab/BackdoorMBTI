@@ -29,6 +29,3 @@ Contents
    modules/index
    notes/index
 
-.. _ci-03-broken-link:
-
-For a contribution walkthrough, see :ref:`not-a-real-documentation-anchor`.
