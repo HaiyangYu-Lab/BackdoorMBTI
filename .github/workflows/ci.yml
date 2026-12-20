@@ -68,7 +68,7 @@ jobs:
       - name: Install documentation dependencies
         run: python -m pip install -r docs/requirements.txt
       - name: Build Sphinx HTML
-        run: python -m sphinx -n -b html docs/source _build/html
+        run: python -m sphinx -n -W --keep-going -b html docs/source _build/html
       - name: Upload generated HTML
         uses: actions/upload-artifact@v4
         with:
