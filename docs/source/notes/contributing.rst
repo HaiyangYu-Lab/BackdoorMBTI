@@ -124,15 +124,11 @@ Documentation builds and publication
 
 GitHub Actions checks every pull request, push to ``main``, and manual run.
 The separate **Documentation build** job builds HTML from ``docs/source`` with the
-same Python version and requirements as Read the Docs, and stores the generated
-HTML as a workflow artifact. A build error fails the job and blocks merging;
+same Python version and requirements as Read the Docs, and uploads generated HTML for per-commit inspection. A build error fails the job and blocks merging;
 the existing format and CPU checks remain independent.
 
 Read the Docs builds the active ``latest`` version from ``main`` and serves it
-at https://backdoormbti.readthedocs.io/en/latest/. Run **CI** manually from the
-Actions tab when you want to build and publish the current ``main`` without a
-new commit. GitHub only runs a manually dispatched workflow from the selected
-branch; it must already contain this workflow. After the run, verify that the
-Read the Docs build reports the same full commit SHA as the workflow run before
-sharing the published page. GitHub's build artifact is for inspection and is
-not uploaded to Read the Docs.
+at https://backdoormbti.readthedocs.io/en/latest/. For an on-demand GitHub build, select ``main`` in the Actions tab.
+The HTML artifact belongs to that workflow run; it does not trigger an RTD
+build. Publish through the active RTD project, then verify that the RTD build
+reports the same full commit SHA before sharing its page.
