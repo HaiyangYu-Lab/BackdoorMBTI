@@ -28,3 +28,4 @@ Contents
    tutorials/index
    modules/index
    notes/index
+Intentional CI-03 failure: :ref:`ci-03-deliberate-missing-anchor`.
