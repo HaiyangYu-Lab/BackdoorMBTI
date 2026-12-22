@@ -25,6 +25,8 @@ CMDS=(
   # "python atk_batch_train.py --data_type audio --dataset speechcommands --attack_name gis        --model_name lstm --pratio 0.1 --num_workers 4 --epochs 100 --batch_size 256"
   # "python atk_batch_train.py --data_type audio --dataset speechcommands --attack_name badnet     --model_name lstm --pratio 0.1 --num_workers 4 --epochs 100 --batch_size 256"
   # "python atk_batch_train.py --data_type audio --dataset speechcommands --attack_name blend      --model_name lstm --pratio 0.1 --num_workers 4 --epochs 100 --batch_size 256"
+  # "python atk_batch_train.py --data_type audio --dataset speechcommands --attack_name badnet     --model_name wav2vec2 --pratio 0.1 --num_workers 4 --epochs 10 --batch_size 8"
+  # "python atk_batch_train.py --data_type audio --dataset speechcommands --attack_name badnet     --model_name hubert --pratio 0.1 --num_workers 4 --epochs 10 --batch_size 8"
 )
 
 # Activate conda env

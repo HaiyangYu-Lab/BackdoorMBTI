@@ -22,6 +22,7 @@ ATTACKS = {
         "ubw",
         "embtrojan",
     ],
+    "model_tampering": ["tbt"],
     "text": ["badnet", "addsent", "stylebkd", "lwp"],  # synbkd
     "audio": ["badnet", "blend", "gis", "ultrasonic", "daba", "baasv"],
     "video": ["badnet", "tuap"],

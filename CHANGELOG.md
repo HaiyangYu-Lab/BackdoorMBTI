@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-05-31
+
+1. Update batch training workflow and scripts.
+2. Add batch training artifact tests and pytest configuration.
+3. Add project and agent documentation.
+
 ## 2026-05-19
 
 1. Update `README.md` citation entries with related backdoor papers.
