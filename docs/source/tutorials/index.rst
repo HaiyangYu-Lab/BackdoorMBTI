@@ -11,6 +11,7 @@ Tutorials
    add_new_datasets
    attacks
    add_new_attacks
+   model_tampering
    poison_dataset_wrapper
    models
    add_new_models

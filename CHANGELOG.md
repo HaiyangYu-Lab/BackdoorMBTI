@@ -6,6 +6,11 @@
 2. Add batch training artifact tests and pytest configuration.
 3. Add project and agent documentation.
 
+## 2026-12-22
+
+1. Add the model-tampering attack family with TBT and its self-contained documentation.
+2. Add TBT pair generation and GPU batch training scripts.
+
 ## 2026-05-19
 
 1. Update `README.md` citation entries with related backdoor papers.
