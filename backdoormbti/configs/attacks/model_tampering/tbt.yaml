@@ -1,0 +1,40 @@
+data_type: model_tampering
+model_data_type: image
+dataset: cifar10
+dataset_path: ../data
+attack_name: tbt
+attack_target: 2
+
+batch_size: 128
+num_workers: 4
+model_name: resnet18
+random_seed: 0
+pratio: 0.0
+add_noise: false
+mislabel: false
+load_poisoned_model: false
+save_clean_model: true
+save_attacked_model: true
+
+# Official TBT-style defaults: target class and right-bottom trigger region can be
+# changed for sweeps. Optional quantization lets the same entry accept float models
+# and produce quantized clean/tampered pairs with identical preprocessing.
+tbt_enable_quantization: true
+tbt_quantization_bits: 8
+tbt_trigger_start: 21
+tbt_trigger_end: 31
+tbt_trigger_value: 0.5
+tbt_tamper_layer: fc.weight
+tbt_tamper_indices: []
+tbt_tamper_value: 0.0
+tbt_search_method: ngr
+tbt_search_topk: 150
+tbt_search_batches: 1
+tbt_trigger_optimization_steps: 800
+tbt_trigger_optimization_lr: 0.1
+tbt_trigger_beta: 100.0
+tbt_tbs_steps: 200
+tbt_tbs_lr: 0.5
+tbt_tbs_clean_loss_weight: 1.0
+tbt_tbs_poison_loss_weight: 1.0
+tbt_tbs_clean_target_margin_weight: 0.0

@@ -12,6 +12,7 @@ Directory Structure
     ├── attacks/
     │   ├── audio/
     │   ├── image/
+    │   ├── model_tampering/
     │   ├── text/
     │   └── video/
     ├── defenses/

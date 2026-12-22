@@ -7,6 +7,8 @@ import importlib
 
 
 def snake_to_camel(snake_str):
+    if snake_str.upper() == "TBT":
+        return "TBT"
     components = snake_str.split("_")
     return "".join(x.capitalize() for x in components)
 

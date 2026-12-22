@@ -1,0 +1,47 @@
+data_type: image
+dataset: cifar10
+dataset_path: ../data
+attack_name: tbt
+attack_label_trans: all2one
+attack_target: 0
+
+client_optimizer: sgd
+frequency_save: 10
+batch_size: 128
+lr: 0.01
+lr_scheduler: CosineAnnealingLR
+model_name: resnet18
+pratio: 0.1
+random_seed: 0
+weight_decay: 0.0005
+
+# TBT embeds a generated trigger into a fixed square region. The upstream code
+# controls TAP through start/end pixel offsets and initializes this region to 0.5.
+tbt_trigger_start: 0
+tbt_trigger_end: 10
+tbt_trigger_value: 0.5
+
+# Model tampering settings. Leave indices empty for no-op compatibility; call
+# search_tamper_indices() first to generate coordinates automatically.
+tbt_tamper_layer: fc.weight
+tbt_tamper_indices: []
+tbt_tamper_value: 0.0
+
+# NGR is closer to the paper; activation_delta preserves the earlier heuristic.
+tbt_search_method: ngr
+tbt_search_topk: 32
+tbt_search_batches: 4
+
+# Trigger optimization follows the paper's data-independent trigger objective.
+tbt_trigger_optimization_steps: 100
+tbt_trigger_optimization_lr: 0.1
+tbt_trigger_beta: 10.0
+
+# TBS-style clean-preserving optimization updates only selected weights using
+# clean CE + triggered target CE before replaying the values through tamper_model().
+tbt_tbs_steps: 100
+tbt_tbs_lr: 0.01
+tbt_tbs_clean_loss_weight: 1.0
+tbt_tbs_poison_loss_weight: 1.0
+tbt_tbs_clean_target_margin_weight: 0.0
+epochs: 100

@@ -139,6 +139,28 @@ def randomize_image_attack_params(args):
     return {"seed": _get_batch_seed(args), "mmt_reference": ref, "randomized_params": randomized}
 
 
+def randomize_audio_attack_params(args):
+    if args.data_type != "audio" or args.train_benign:
+        return {}
+
+    batch_seed = _get_batch_seed(args)
+    rng = np.random.default_rng(batch_seed)
+    randomized = {"random_seed": getattr(args, "random_seed", None)}
+    if args.attack_name == "badnet":
+        args.pratio = round(float(rng.uniform(0.05, 0.5)), 3)
+        randomized["pratio"] = args.pratio
+    return {"seed": batch_seed, "randomized_params": randomized}
+
+
+def set_run_seed(args):
+    seed = int(getattr(args, "random_seed", 0) or 0)
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+
 def make_image_batch_poison_artifacts(args, Attack, clean_train_set, clean_test_set):
     save_folder_path = _get_save_folder_path(args)
     save_folder_path.mkdir(parents=True, exist_ok=True)
@@ -320,11 +342,9 @@ def atk_train(args):
     # load model
     logger.info("loading model")
     if args.load_poisoned_model == False:
-        orig_model = load_model(args)
-        # change model
+        args.model = load_model(args)
     else:
-        orig_model = load_poisoned_model(args)
-    args.model = orig_model
+        args.model = load_poisoned_model(args)
 
     logger.info("model loaded")
     # get data loader using max batch size
@@ -465,4 +485,7 @@ if __name__ == "__main__":
             benign_random_params(args)
         elif args.data_type == "image":
             args.batch_random_metadata = randomize_image_attack_params(args)
+        elif args.data_type == "audio":
+            args.batch_random_metadata = randomize_audio_attack_params(args)
+        set_run_seed(args)
         atk_train(args)

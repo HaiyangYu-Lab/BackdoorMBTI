@@ -135,6 +135,13 @@ The following table lists the supported attacks in BackdoorMBTI:
      - No
      - Yes
      - `WaNet -- Imperceptible Warping-Based Backdoor Attack <https://arxiv.org/pdf/2102.10369>`_
+   * - Model Tampering
+     - TBT
+     - Invisible
+     - Local
+     - No
+     - Yes
+     - `Test-time Backdoor Tampering (TBT) <https://arxiv.org/pdf/2411.11006>`_
    * - Text
      - AddSent
      - Visible
