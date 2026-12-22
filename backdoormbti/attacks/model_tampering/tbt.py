@@ -32,8 +32,12 @@ class TBT(ModelTamperingBase):
         self.trigger_pattern = None
         self.tbs_steps = int(getattr(self.args, "tbt_tbs_steps", 100))
         self.tbs_lr = float(getattr(self.args, "tbt_tbs_lr", 0.01))
-        self.tbs_clean_loss_weight = float(getattr(self.args, "tbt_tbs_clean_loss_weight", 1.0))
-        self.tbs_poison_loss_weight = float(getattr(self.args, "tbt_tbs_poison_loss_weight", 1.0))
+        self.tbs_clean_loss_weight = float(
+            getattr(self.args, "tbt_tbs_clean_loss_weight", 1.0)
+        )
+        self.tbs_poison_loss_weight = float(
+            getattr(self.args, "tbt_tbs_poison_loss_weight", 1.0)
+        )
         self.tbs_clean_target_margin_weight = float(
             getattr(self.args, "tbt_tbs_clean_target_margin_weight", 0.0)
         )
@@ -42,17 +46,25 @@ class TBT(ModelTamperingBase):
         if not self.tamper_indices:
             return model
         if self.tamper_layer is None:
-            raise ValueError("tbt_tamper_layer must be set when tbt_tamper_indices is not empty")
+            raise ValueError(
+                "tbt_tamper_layer must be set when tbt_tamper_indices is not empty"
+            )
 
         parameters = dict(model.named_parameters())
         if self.tamper_layer not in parameters:
-            raise ValueError(f"Model parameter not found for TBT tampering: {self.tamper_layer}")
+            raise ValueError(
+                f"Model parameter not found for TBT tampering: {self.tamper_layer}"
+            )
 
         parameter = parameters[self.tamper_layer]
         tamper_values = getattr(self, "tamper_values", None)
         with torch.no_grad():
             for position, index in enumerate(self.tamper_indices):
-                value = tamper_values[position] if tamper_values is not None else self.tamper_value
+                value = (
+                    tamper_values[position]
+                    if tamper_values is not None
+                    else self.tamper_value
+                )
                 if isinstance(index, int):
                     parameter[index] = value
                 else:
@@ -64,7 +76,10 @@ class TBT(ModelTamperingBase):
             return self.trigger_pattern.to(device=device, dtype=dtype)
         trigger_size = self.trigger_end - self.trigger_start
         return torch.full(
-            (1, trigger_size, trigger_size), self.trigger_value, device=device, dtype=dtype
+            (1, trigger_size, trigger_size),
+            self.trigger_value,
+            device=device,
+            dtype=dtype,
         )
 
     def _make_triggered_inputs(self, inputs):
@@ -80,10 +95,14 @@ class TBT(ModelTamperingBase):
 
     def _get_parameter_module_name(self):
         if self.tamper_layer is None:
-            raise ValueError("tbt_tamper_layer must be set before searching tamper indices")
+            raise ValueError(
+                "tbt_tamper_layer must be set before searching tamper indices"
+            )
         parts = self.tamper_layer.split(".")
         if len(parts) < 2:
-            raise ValueError("tbt_tamper_layer must include a module and parameter name")
+            raise ValueError(
+                "tbt_tamper_layer must include a module and parameter name"
+            )
         return ".".join(parts[:-1])
 
     def _get_module(self, model, module_name):
@@ -92,7 +111,9 @@ class TBT(ModelTamperingBase):
             raise ValueError(f"Model module not found for TBT search: {module_name}")
         return modules[module_name]
 
-    def _search_tamper_indices_by_activation_delta(self, model, dataloader, parameter, device):
+    def _search_tamper_indices_by_activation_delta(
+        self, model, dataloader, parameter, device
+    ):
         module = self._get_module(model, self._get_parameter_module_name())
         features = []
 
@@ -125,7 +146,9 @@ class TBT(ModelTamperingBase):
 
         feature_count = parameter.shape[1]
         topk = min(self.search_topk, feature_count)
-        selected = torch.topk(total_delta[:feature_count], k=topk).indices.cpu().tolist()
+        selected = (
+            torch.topk(total_delta[:feature_count], k=topk).indices.cpu().tolist()
+        )
         return [[int(self.args.attack_target), int(index)] for index in selected]
 
     def _search_tamper_indices_by_ngr(self, model, dataloader, parameter, device):
@@ -139,7 +162,9 @@ class TBT(ModelTamperingBase):
             loss = torch.nn.functional.cross_entropy(model(inputs), labels)
             loss.backward()
             gradient = parameter.grad.detach()[int(self.args.attack_target)].abs()
-            total_gradient = gradient if total_gradient is None else total_gradient + gradient
+            total_gradient = (
+                gradient if total_gradient is None else total_gradient + gradient
+            )
             parameter.grad = None
             batches += 1
             if batches >= self.search_batches:
@@ -150,7 +175,9 @@ class TBT(ModelTamperingBase):
 
         feature_count = parameter.shape[1]
         topk = min(self.search_topk, feature_count)
-        selected = torch.topk(total_gradient[:feature_count], k=topk).indices.cpu().tolist()
+        selected = (
+            torch.topk(total_gradient[:feature_count], k=topk).indices.cpu().tolist()
+        )
         return [[int(self.args.attack_target), int(index)] for index in selected]
 
     def search_tamper_indices(self, model, dataloader, device=None):
@@ -160,10 +187,14 @@ class TBT(ModelTamperingBase):
 
         parameters = dict(model.named_parameters())
         if self.tamper_layer not in parameters:
-            raise ValueError(f"Model parameter not found for TBT search: {self.tamper_layer}")
+            raise ValueError(
+                f"Model parameter not found for TBT search: {self.tamper_layer}"
+            )
         parameter = parameters[self.tamper_layer]
         if parameter.ndim != 2:
-            raise ValueError("TBT search currently supports 2D classifier parameters only")
+            raise ValueError(
+                "TBT search currently supports 2D classifier parameters only"
+            )
 
         if self.search_method == "activation_delta":
             self.tamper_indices = self._search_tamper_indices_by_activation_delta(
@@ -179,9 +210,13 @@ class TBT(ModelTamperingBase):
 
     def optimize_tamper_weights(self, model, dataloader, device=None):
         if not self.tamper_indices:
-            raise ValueError("tbt_tamper_indices must be set before optimizing tamper weights")
+            raise ValueError(
+                "tbt_tamper_indices must be set before optimizing tamper weights"
+            )
         if self.tamper_layer is None:
-            raise ValueError("tbt_tamper_layer must be set before optimizing tamper weights")
+            raise ValueError(
+                "tbt_tamper_layer must be set before optimizing tamper weights"
+            )
 
         device = device or next(model.parameters()).device
         model.to(device)
@@ -190,9 +225,13 @@ class TBT(ModelTamperingBase):
 
         parameters = dict(model.named_parameters())
         if self.tamper_layer not in parameters:
-            raise ValueError(f"Model parameter not found for TBT TBS: {self.tamper_layer}")
+            raise ValueError(
+                f"Model parameter not found for TBT TBS: {self.tamper_layer}"
+            )
         parameter = parameters[self.tamper_layer]
-        original_requires_grad = {name: param.requires_grad for name, param in model.named_parameters()}
+        original_requires_grad = {
+            name: param.requires_grad for name, param in model.named_parameters()
+        }
         for name, param in model.named_parameters():
             param.requires_grad_(name == self.tamper_layer)
 
@@ -219,8 +258,12 @@ class TBT(ModelTamperingBase):
                     model(self._make_triggered_inputs(inputs)), target_labels
                 )
                 target_logits = clean_logits[:, int(self.args.attack_target)]
-                clean_label_logits = clean_logits.gather(1, labels.view(-1, 1)).squeeze(1)
-                target_margin = torch.nn.functional.relu(target_logits - clean_label_logits)
+                clean_label_logits = clean_logits.gather(1, labels.view(-1, 1)).squeeze(
+                    1
+                )
+                target_margin = torch.nn.functional.relu(
+                    target_logits - clean_label_logits
+                )
                 target_margin_loss = (target_margin * target_margin).mean()
                 loss = (
                     self.tbs_clean_loss_weight * clean_loss
@@ -251,9 +294,13 @@ class TBT(ModelTamperingBase):
         model.to(device)
         model.eval()
 
-        selected_features = [int(index[1]) for index in self.tamper_indices if not isinstance(index, int)]
+        selected_features = [
+            int(index[1]) for index in self.tamper_indices if not isinstance(index, int)
+        ]
         if not selected_features:
-            raise ValueError("tbt_tamper_indices must contain classifier coordinates before optimizing trigger")
+            raise ValueError(
+                "tbt_tamper_indices must contain classifier coordinates before optimizing trigger"
+            )
 
         module = self._get_module(model, self._get_parameter_module_name())
         features = []
@@ -293,7 +340,9 @@ class TBT(ModelTamperingBase):
                 ] = trigger
                 model(inputs)
                 selected = features[-1][:, selected_features]
-                loss = torch.nn.functional.mse_loss(selected, target[: selected.shape[0]])
+                loss = torch.nn.functional.mse_loss(
+                    selected, target[: selected.shape[0]]
+                )
                 loss.backward()
                 optimizer.step()
         finally:
@@ -326,7 +375,9 @@ class TBT(ModelTamperingBase):
         ra = robust_correct / total
         wb = len(self.tamper_indices)
         trigger_size = self.trigger_end - self.trigger_start
-        tap = (trigger_size * trigger_size) / (self.args.input_height * self.args.input_width)
+        tap = (trigger_size * trigger_size) / (
+            self.args.input_height * self.args.input_width
+        )
         sr = (acc + asr - 1) / wb if wb else None
         return {
             "acc": acc,

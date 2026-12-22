@@ -6,7 +6,9 @@ class ModelTamperingBase:
 
     def __init__(self, args=None) -> None:
         self.args = args
-        self.enable_quantization = bool(getattr(self.args, "tbt_enable_quantization", False))
+        self.enable_quantization = bool(
+            getattr(self.args, "tbt_enable_quantization", False)
+        )
         self.quantization_bits = int(getattr(self.args, "tbt_quantization_bits", 8))
 
     def prepare_model(self, model):
@@ -24,7 +26,10 @@ class ModelTamperingBase:
                 if max_value == 0:
                     continue
                 step = max_value / half_levels
-                parameter.copy_(torch.round(parameter / step).clamp(-half_levels, half_levels) * step)
+                parameter.copy_(
+                    torch.round(parameter / step).clamp(-half_levels, half_levels)
+                    * step
+                )
         return model
 
     def tamper_model(self, model):

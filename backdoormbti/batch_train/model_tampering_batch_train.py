@@ -115,7 +115,11 @@ def model_tampering_train(args):
 
     Attack = get_model_tampering_attack_by_args(args)
     attack = Attack(args)
-    model = load_poisoned_model(args) if getattr(args, "load_poisoned_model", False) else load_model(args)
+    model = (
+        load_poisoned_model(args)
+        if getattr(args, "load_poisoned_model", False)
+        else load_model(args)
+    )
     clean_model = attack.prepare_model(model)
 
     save_folder_path = _get_save_folder_path(args)
@@ -123,12 +127,18 @@ def model_tampering_train(args):
     if getattr(args, "save_clean_model", True):
         torch.save(clean_model.state_dict(), save_folder_path / f"{args.i}_clean.pth")
 
-    attacked_model = apply_model_tampering(args, attack, clean_model, calibration_loader)
+    attacked_model = apply_model_tampering(
+        args, attack, clean_model, calibration_loader
+    )
     args.model = attacked_model
-    metrics = attack.evaluate_model(attacked_model, clean_test_loader, device=args.device)
+    metrics = attack.evaluate_model(
+        attacked_model, clean_test_loader, device=args.device
+    )
 
     if getattr(args, "save_attacked_model", True):
-        torch.save(attacked_model.state_dict(), save_folder_path / f"{args.i}_tampered.pth")
+        torch.save(
+            attacked_model.state_dict(), save_folder_path / f"{args.i}_tampered.pth"
+        )
     with open(save_folder_path / f"{args.i}_metrics.json", "w", encoding="utf-8") as f:
         json.dump(_json_safe(metrics), f, ensure_ascii=False, indent=2, sort_keys=True)
     with open(train_log_path / "train_args.yaml", "w", encoding="utf-8") as f:
